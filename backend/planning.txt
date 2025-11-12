@@ -1,0 +1,574 @@
+b2b:{
+      fullname:{
+            fisrtname
+            lastname
+      }
+      profile{
+            url
+            public_id
+      }
+      address:[
+           { addressinfo:{
+            street
+            city
+            state
+            country
+            pincode
+      },
+      adresstype:
+      enum[
+            home,work,other
+      ]}
+      ],
+      email:{
+            unique
+      }
+      phone no.{
+            unique
+      }
+      gstnumber:
+      companyname
+      password
+      intresTProduct
+}
+b2c:{
+       fullname:{
+            fisrtname
+            lastname
+      }
+      profile{
+            url
+            public_id
+      }
+      address:[
+           { addressinfo:{
+            street
+            city
+            state
+            country
+            pincode
+      },
+      adresstype:
+      enum[
+            home,work,other
+      ]}
+      ],
+      email:{
+            unique
+      }
+      phone no.{
+            unique
+      }
+      password
+}
+cart:{
+      customer_id{
+            ref: b2c
+      }
+      product:[{
+            product id {
+                  ref : subproduct
+            }
+             
+            product quanity
+      }]      
+}
+mainproduct{
+      title
+      description
+      ingridiant
+      category{
+            ref: category
+      }
+      sku
+      subproduct[
+            ref: subproduct
+      ]
+     review[
+            ref: review
+      ]
+      faq[
+            {
+                  question
+                  answer
+            }
+      ]
+}
+subproduct{
+      subtitle
+      image[{
+            url:
+            public_id
+      }]
+      sku{
+            (mainproduct_Title+ subproduct_title)
+      }
+      mrp
+      saleingPrice
+      discount
+      bestSaleing: boolean
+      highlights: boolean
+      orderCount
+      keywords
+}
+
+category{
+      title
+}
+
+review{
+
+      product_id{
+            ref: mainproduct
+      }
+
+      rating: number(1-5)
+      reviewmessage
+      name
+      email(one email use 5 time)
+      customer:boolean
+      default:false (true)
+}
+
+rfq:{
+      req id{
+            req-00000
+      }
+      customer id {
+            ref: b2b
+      }
+
+      product:[{
+            id{
+                  ref: subproducts
+            }
+            quantity{
+                  defalt: 10
+            }
+      }]
+      status:{
+            enum:[pending,submit,accepted,cancel]
+      }
+}
+quotation{
+      rfq id{
+            ref: rfq
+      }
+      products[{
+            id{
+                  ref: subproducts
+            }
+            quantity{
+                  default: 10
+            }
+            ppu{
+            type= number
+            }
+            total amount{
+                  (quantity*ppu)
+            }
+            discount{
+                  number = min-0, max-100 %
+            }
+      }]
+
+      document{
+            type: file(url)
+      }
+      expected shipping date{
+            type: date
+      }
+      status:{
+            enum:[pending,sentQuatation, accepted,cancel, shipped,delivered ]
+            defalt: pending
+      }
+      sendquotationby{
+            ref: staff
+      }
+}
+invoice{
+      product[{
+            product_id{
+                  ref: subproduct
+            }
+            quantity
+            ppu
+            totalPrice
+            discount
+      }]
+      amount{
+            totalitemAmount(sum of all product totalPrice)
+            shippingCost
+            tax
+            discount
+            paybleAmount ((totalitemAmount-discount) + tax + shippingCost)
+      }
+      customer_name
+      customer_billing_address
+      customer_gst
+      customer_email
+      customer_phone
+      paymentStatus{
+            enum[pending,paid,unpaid]
+      }
+      paymentinfo{
+            mode{
+                  enum[cash,upi,netbanking,card]
+            }
+            paymentdate{
+                  type: date
+            }
+            payment_id{
+                  if upi_id
+            }
+      }
+
+}
+
+order{
+      customer id{
+            ref = b2c
+      }
+      product[
+            {
+                  product_id{
+                        ref: subproduct 
+                  }
+                  quantity:{
+                        default: 1
+                  }
+                  productTotalAm:{
+                        (productPrice*quantity)
+                  }
+            }
+      ]
+      totalPrice:{
+            sum of all productTotalAm
+      }
+      cupon:{
+            code
+            amount
+      }
+      shippingCost{
+            default: 0
+            (499 < free)
+      }
+      paybleAm{
+            (totalPrice-cupone.amount)+shippingCost
+      }
+      address{
+            addresstype:{
+                  enum[home,work,other]
+            }
+            street
+            city
+            state
+            country
+            pincode
+      }
+      paymentStatus{
+            enum[pending,paid,refund]
+            default: pending
+           
+      }
+       payment_id{
+            ref: payment
+       }
+     status{
+      enum: ['Pending', 'Shipped', 'Delivered',cancel],
+      default: 'Pending'
+     },
+     orderupdatedby:{
+      ref: staff
+     }
+}
+
+
+staff{
+      name
+      email
+      phone
+      profile{
+            url
+            public_id
+      }
+      password 
+      address
+      role{
+            enum[superadmin,admin,employee]
+      }
+      adminpermission{
+            [
+                  products
+                  rfq
+                  employee
+                  orders&b2cmanage
+                  productreviewmanage
+                  websitecontnet
+                  promotions
+
+            ]
+      }
+      employeePrmission{
+            [
+                  sales
+                  content
+                  support
+            ]
+      }
+      isactive{
+            default: true
+            (superadmin: true(always))
+      }
+}
+
+notification{
+      message
+      customer_id{
+            ref: b2b,b2c
+      }
+      staff_id{
+            ref: staff
+      }
+      notifie_to{
+            enum[staff,customer_b2b,customer_b2c]
+      }
+      read{
+            type:boolean
+            default: false
+      }
+}
+
+query{
+      name
+      email
+      phone no
+      message
+      customer_type{
+            enum[b2b,b2c]
+      }
+      customer_id{
+            ref: b2b,b2c
+      }
+      images[{
+            url
+            public_id
+      }]
+      isresolve{
+            type:boolean
+            default:false
+      }
+      res_message
+      res_by:{
+            ref: staff
+      }
+      resAt{
+            type: date
+      }
+}
+
+
+const mongoose = require('mongoose');
+
+const OrderSchema = new mongoose.Schema({
+  customer_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'B2c',
+    required: true
+  },
+
+  product: [
+    {
+      product_id: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'SubProduct',
+        required: true
+      },
+      quantity: {
+        type: Number,
+        default: 1
+      },
+      productTotalAm: {
+        type: Number,
+        required: true
+      }
+    }
+  ],
+
+  totalPrice: {
+    type: Number,
+    required: true
+  },
+
+  cupon: {
+    code: {
+      type: String,
+      default: ''
+    },
+    amount: {
+      type: Number,
+      default: 0
+    }
+  },
+
+  shippingCost: {
+    type: Number,
+    default: 0
+  },
+
+  paybleAm: {
+    type: Number,
+    required: true
+  },
+
+  address: {
+    fullname:    { type: String, required: true },
+    phone:       { type: String, required: true },
+    addresstype: {
+      type: String,
+      enum: ['home', 'work', 'other'],
+      required: true
+    },
+    otherAddressType: {
+      type: String,
+      required: function () {
+        return this.address?.addresstype === 'other';
+      }
+    },
+    street:  { type: String, required: true },
+    city:    { type: String, required: true },
+    state:   { type: String, required: true },
+    country: { type: String, required: true },
+    pincode: { type: String, required: true }
+  },
+
+  billingAddress: {
+    fullname:    { type: String, required: true },
+    phone:       { type: String, required: true },
+    addresstype: {
+      type: String,
+      enum: ['home', 'work', 'other'],
+      required: true
+    },
+    otherAddressType: {
+      type: String,
+      required: function () {
+        return this.billingAddress?.addresstype === 'other';
+      }
+    },
+    street:      { type: String, required: true },
+    city:        { type: String, required: true },
+    state:       { type: String, required: true },
+    country:     { type: String, required: true },
+    pincode:     { type: String, required: true },
+    companyName: { type: String },
+    gstNumber:   { type: String }
+  },
+
+  paymentHistory: [
+    {
+      status: {
+        type: String,
+        enum: ['paid', 'refund'],
+        required: true
+      },
+      updatedAt: {
+        type: Date,
+        default: Date.now
+      },
+      updatedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        required: true
+      }
+    }
+  ],
+
+  payment_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Payment',
+    default: null
+  },
+
+  statusHistory: [
+    {
+      status: {
+        type: String,
+        enum: ['Pending', 'Packed', 'Shipped', 'OutForDelivery', 'Delivered', 'Cancelled', 'Returned'],
+        required: true
+      },
+      updatedAt: {
+        type: Date,
+        default: Date.now
+      },
+      updatedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Staff',
+        required: true
+      }
+    }
+  ],
+
+  cancelledByCustomer: {
+    type: Boolean,
+    default: false
+  },
+
+  cancelledAt: {
+    type: Date,
+    default: null
+  }
+
+}, {
+  timestamps: true
+});
+
+const OrderModel = mongoose.model('Order', OrderSchema);
+module.exports = OrderModel;
+
+
+
+const orderSchema = new mongoose.Schema({
+  userId,
+  items: [{
+       productId, quantity, pricePerUnit, totalPrice
+  }],
+  shippingAddress: {name, phone, email, addressLine1, pincode, city, state, country,},
+  BillingAddress: {name, phone, email, addressLine1, pincode, city, state, country,},
+  coupons: {
+      code, discountType, discountValue, giftProduct, min_Purchase_Amount
+  },
+  discountAmount: Number,
+  shippingCharge: Number,
+  totalAmount: Number,
+  payableAmount: Number,
+  paymentInfo: paymentId,
+  orderStatus: enum['Pending', 'Packed', 'Shipped', 'OutForDelivery', 'Delivered', 'Cancelled', 'Returned', "exchange"]
+  statusHistory: [{
+      status: enum[same as orderStatus],
+      updateBy: ref(staff),
+      updateAt: now date 
+  }],
+  isCancelled: Boolean,
+  cancelledBy: enum['customer', 'admin', null],
+  isRefunded: Boolean,
+  refundDetails: { date, amount, method, refundTo},
+  returns: {
+      reason,
+      status: 'requested' | 'approved' | 'picked_up' | 'refunded',
+      pickupDate: Date,
+  },
+  exchanges: [{
+      itemId,
+      newProductId,
+      reason,
+      status: 'requested' | 'approved' | 'shipped' | "OutForDelivery" | "Delivered",
+  }]
+  supportTickets: [ObjectId ref query],
+  estimatedDelivery: Date,
+  deliveredAt: Date,
+  invoice: { invoiceId, invoiceUrl },
+  isGift: Boolean,
+  giftMessage: String,
+  createdAt,
+  updatedAt,
+});
